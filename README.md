@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/dark/header.svg"><img src="docs/assets/light/header.svg" alt="SirenGrid on the real streets of Nasr City, Cairo. The engine sends an ambulance 3:43 away instead of the nearest one at 3:16, which would leave a coverage gap. 416 population zones, 36 benchmark scenarios, 684 backend tests." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/dark/header.svg"><img src="docs/assets/light/header.svg" alt="SirenGrid on the real streets of Nasr City, Cairo. The engine sends an ambulance 3:43 away instead of the nearest one at 3:16, which would leave a coverage gap. 416 population zones, 36 benchmark scenarios, 686 backend tests." width="100%"></picture>
 
 SirenGrid turns one emergency report into a coordinated response: which units to send, which streets they take, what the rest of the city loses while they are gone, and which hospital to warn. When something breaks, it plans again. A human approves every critical step.
 
@@ -6,7 +6,7 @@ SirenGrid turns one emergency report into a coordinated response: which units to
 
 > Built by team **Code Titans** for the **IMPACT ECU 2026** hackathon. This is my fork of the [team repository](https://github.com/MahmoudNagiubX/SirenGrid). I worked mainly on the backend decision engine: [see my part](#my-part).
 
-[The decision](#the-decision-that-matters) · [One incident](#one-incident-start-to-finish) · [Benchmark](#does-it-beat-sending-the-nearest-unit) · [Architecture](#architecture) · [Real or simulated](#what-is-real-and-what-is-simulated) · [Run it](#run-it)
+[The decision](#the-decision-that-matters) · [One incident](#one-incident-start-to-finish) · [Citizen app](#the-citizen-app) · [Benchmark](#does-it-beat-sending-the-nearest-unit) · [Architecture](#architecture) · [Real or simulated](#what-is-real-and-what-is-simulated) · [Run it](#run-it)
 
 ## The decision that matters
 
@@ -31,7 +31,7 @@ These weights are prototype settings chosen by the team, not values from an emer
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/dark/story.svg"><img src="docs/assets/light/story.svg" alt="Report: collision with two casualties. Plan: six options scored. Approve: a human commits the units. Breakdown: the ambulance fails on the way. Replan: a new unit is proposed, 4:28 away, and waits for approval." width="100%"></picture>
 
-**The plan.** Options side by side, with the reason for the recommendation. Nothing is dispatched yet.
+**The plan.** One recommendation, with the alternatives open beside it. Nothing is dispatched yet.
 
 <img src="docs/assets/command-center-plan.webp" alt="Command center showing three response plans for a collision on Ibn El Nafis St, with arrival times, coverage and the recommended route on the map." width="100%">
 
@@ -40,6 +40,25 @@ These weights are prototype settings chosen by the team, not values from an emer
 <img src="docs/assets/command-center-replan.webp" alt="Command center after the ambulance becomes unavailable, showing a pending replacement at 4:28, two alternatives and the approval buttons." width="100%">
 
 <sub>Screenshots and figures come from a local run of this code with the seeded demo units. Travel times use OpenStreetMap base speeds, without live traffic. The street-tile background is not shown.</sub>
+
+## The citizen app
+
+A request can also start on a phone. The citizen confirms once, then follows the same response the operator sees.
+
+<table>
+<tr>
+<td align="center" width="25%"><img src="docs/assets/readme/mobile-home.webp" alt="Home screen with ambulance, fire, police and general buttons." width="100%"><br><sub><b>1.</b> Choose a service</sub></td>
+<td align="center" width="25%"><img src="docs/assets/readme/mobile-confirm.webp" alt="A sheet asking the citizen to confirm the ambulance request." width="100%"><br><sub><b>2.</b> Confirm once</sub></td>
+<td align="center" width="25%"><img src="docs/assets/readme/mobile-review.webp" alt="The request was received and the command center is reviewing it." width="100%"><br><sub><b>3.</b> An operator reviews it</sub></td>
+<td align="center" width="25%"><img src="docs/assets/readme/mobile-tracking.webp" alt="Map with the ambulance on its way, four minutes away." width="100%"><br><sub><b>4.</b> Track the ambulance</sub></td>
+</tr>
+</table>
+
+**The other side.** An app request in the command center, with its ambulance on the way.
+
+<img src="docs/assets/readme/web-citizen-request.webp" alt="Command center showing an ambulance request from the citizen app, its route on the map and the ambulance 34% along the route." width="100%">
+
+<sub>Images in this section are from the team repository and use made-up people and incidents. The command center layout has changed slightly since. © OpenStreetMap contributors.</sub>
 
 ## Does it beat sending the nearest unit?
 
@@ -84,7 +103,7 @@ The system features a decoupled, two-layer evaluation suite:
 | **Coverage** | Checks all 416 population zones against a ten-minute target for every unit type needed | [`coverage.py`](backend/app/coverage.py) |
 | **Planning** | Generates, scores and compares up to 50 unit combinations | [`candidate_evaluation.py`](backend/app/candidate_evaluation.py) |
 | **Replanning** | Decides whether a change matters, then proposes a replacement without touching the live plan | [`replanning.py`](backend/app/replanning.py) |
-| **Hospitals** | Ranks hospitals, then sends a simulated pre-alert | [`hospital_api.py`](backend/app/hospital_api.py) |
+| **Hospitals** | Ranks hospitals by the trip from the patient, then sends a simulated pre-alert | [`hospital_api.py`](backend/app/hospital_api.py) |
 | **Safety** | Version checks and write locks, so two operators cannot approve conflicting plans | [`planning.py`](backend/app/planning.py) |
 
 <details>
@@ -124,7 +143,7 @@ The Citizen Mobile App request flow is a **real prototype flow** against this ba
 
 ## My part
 
-SirenGrid is a team project. I wrote 108 of the 203 commits, mostly in the backend:
+SirenGrid is a team project. I wrote 108 commits, mostly in the backend:
 
 - the planning engine: candidate generation, coverage scoring and repositioning
 - replanning after a unit, hospital or route problem
@@ -207,7 +226,7 @@ For demonstration and testing, minimal gated controls exist under `/api/v1/simul
 python -m pytest backend/tests
 ```
 
-Run it from the repository root. The last full run on this code, in December 2026, had 684 passed and 0 failed. The [hardening report](docs/SIRENGRID_POST_AUDIT_HARDENING_REPORT.md) covers what the suite checks.
+Run it from the repository root. The last full run on this code, in December 2026, had 686 passed and 0 failed. The [hardening report](docs/SIRENGRID_POST_AUDIT_HARDENING_REPORT.md) covers what the suite checks.
 
 </details>
 
